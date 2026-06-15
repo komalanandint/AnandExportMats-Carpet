@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>52 Week ₹5 Crore Target Clock Tracker</title>
+<style>
+  :root {
+    --bg:#0c0e12;
+    --card:#151922;
+    --soft:#202636;
+    --text:#f4f4f5;
+    --muted:#a8b0bf;
+    --line:#3a4254;
+    --accent:#f5f5f5;
+    --done:#ffffff;
+    --pending:#4a5368;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin:0;
+    font-family: Inter, Arial, sans-serif;
+    background: radial-gradient(circle at top, #222838 0, var(--bg) 48%);
+    color:var(--text);
+    padding:24px;
+  }
+  .wrap {
+    max-width:1100px;
+    margin:auto;
+    display:grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap:24px;
+  }
+  .card {
+    background:rgba(21,25,34,.92);
+    border:1px solid var(--line);
+    border-radius:28px;
+    padding:28px;
+    box-shadow: 0 20px 70px rgba(0,0,0,.35);
+  }
+  h1 {
+    margin:0 0 8px;
+    font-size:38px;
+    letter-spacing:-.04em;
+  }
+  .quote {
+    color:var(--muted);
+    font-size:18px;
+    margin-bottom:24px;
+  }
+  .clockBox {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+  }
+  svg {
+    width:min(100%,620px);
+    height:auto;
+    overflow:visible;
+  }
+  .tick {
+    stroke:var(--pending);
+    stroke-width:3;
+    stroke-linecap:round;
+  }
+  .tick.done {
+    stroke:var(--done);
+    stroke-width:5;
+  }
+  .tick.mile {
+    stroke-width:6;
+  }
+  .centerBig {
+    font-size:44px;
+    font-weight:800;
+    fill:var(--text);
+    text-anchor:middle;
+  }
+  .centerSmall {
+    font-size:15px;
+    fill:var(--muted);
+    text-anchor:middle;
+  }
+  .label {
+    font-size:13px;
+    fill:var(--muted);
+    text-anchor:middle;
+    font-weight:700;
+  }
+  .controls {
+    display:grid;
+    gap:14px;
+  }
+  label {
+    color:var(--muted);
+    font-size:14px;
+  }
+  input {
+    width:100%;
+    padding:14px 16px;
+    background:#0e1118;
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:14px;
+    font-size:18px;
+    outline:none;
+  }
+  .grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin-top:20px;
+  }
+  .metric {
+    background:#0e1118;
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:18px;
+  }
+  .metric .k {
+    color:var(--muted);
+    font-size:13px;
+    margin-bottom:8px;
+  }
+  .metric .v {
+    font-size:25px;
+    font-weight:800;
+  }
+  .bar {
+    height:14px;
+    background:#0e1118;
+    border:1px solid var(--line);
+    border-radius:999px;
+    overflow:hidden;
+    margin:18px 0 8px;
+  }
+  .fill {
+    height:100%;
+    background:var(--text);
+    width:0%;
+  }
+  .script {
+    white-space:pre-wrap;
+    background:#07090d;
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:18px;
+    color:#e8e8e8;
+    line-height:1.55;
+    font-size:15px;
+  }
+  button {
+    border:0;
+    border-radius:14px;
+    background:var(--text);
+    color:#090b10;
+    font-weight:800;
+    padding:14px 16px;
+    cursor:pointer;
+    font-size:15px;
+  }
+  @media (max-width: 900px) {
+    .wrap { grid-template-columns:1fr; }
+    h1 { font-size:32px; }
+  }
+  @media print {
+    body { background:white; padding:0; }
+    .wrap { max-width:100%; grid-template-columns:1fr; }
+    .controls, button { display:none; }
+    .card { box-shadow:none; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card">
+      <h1>52-Week ₹5 Crore Target Clock</h1>
+      <div class="quote">“Slowly is the fastest way to be where you want to be.”</div>
+      <div class="clockBox">
+        <svg id="clock" viewBox="-360 -360 720 720" aria-label="52 week target clock">
+          <circle cx="0" cy="0" r="250" fill="none" stroke="#3a4254" stroke-width="2"/>
+          <circle cx="0" cy="0" r="310" fill="none" stroke="#3a4254" stroke-width="2"/>
+          <g id="ticks"></g>
+          <text y="-24" class="centerBig">₹5 CRORE</text>
+          <text y="14" class="centerSmall">52 weeks • 52 steps</text>
+          <text y="42" class="centerSmall">₹9.62L per week • 20 orders/week</text>
+        </svg>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="controls">
+        <div>
+          <label>Completed Week</label>
+          <input id="week" type="number" min="0" max="52" value="0">
+        </div>
+        <div>
+          <label>Actual Sales Done ₹</label>
+          <input id="actual" type="number" min="0" value="0">
+        </div>
+      </div>
+
+      <div class="bar"><div id="fill" class="fill"></div></div>
+      <div id="progressText" style="color:var(--muted);font-size:14px;">0% completed</div>
+
+      <div class="grid">
+        <div class="metric"><div class="k">Annual Target</div><div class="v">₹5 Cr</div></div>
+        <div class="metric"><div class="k">Weekly Target</div><div class="v">₹9.62L</div></div>
+        <div class="metric"><div class="k">Total Orders</div><div class="v">1,000</div></div>
+        <div class="metric"><div class="k">Orders / Week</div><div class="v">20</div></div>
+        <div class="metric"><div class="k">Expected Sales</div><div id="expected" class="v">₹0</div></div>
+        <div class="metric"><div class="k">Gap / Ahead</div><div id="gap" class="v">₹0</div></div>
+      </div>
+
+      <h3 style="margin:24px 0 10px;">Posting Caption</h3>
+      <div class="script" id="caption">Loading...</div>
+      <button style="margin-top:14px;width:100%;" onclick="copyCaption()">Copy Caption</button>
+    </aside>
+  </div>
+
+<script>
+const TARGET = 50000000;
+const WEEKS = 52;
+const WEEKLY = TARGET / WEEKS;
+const AVG_ORDER = 50000;
+const TOTAL_ORDERS = TARGET / AVG_ORDER;
+const WEEKLY_ORDERS = TOTAL_ORDERS / WEEKS;
+
+function rupee(n) {
+  if (Math.abs(n) >= 10000000) return "₹" + (n/10000000).toFixed(2) + " Cr";
+  if (Math.abs(n) >= 100000) return "₹" + (n/100000).toFixed(2) + " L";
+  return "₹" + Math.round(n).toLocaleString("en-IN");
+}
+
+function drawTicks(done=0) {
+  const g = document.getElementById("ticks");
+  g.innerHTML = "";
+  for (let i=1; i<=WEEKS; i++) {
+    const angle = (-90 + (i-1)*360/WEEKS) * Math.PI/180;
+    const isMilestone = [13,26,39,52].includes(i);
+    const r1 = 310;
+    const r2 = isMilestone ? 258 : 276;
+    const x1 = r1*Math.cos(angle), y1 = r1*Math.sin(angle);
+    const x2 = r2*Math.cos(angle), y2 = r2*Math.sin(angle);
+    const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+    line.setAttribute("x1", x1);
+    line.setAttribute("y1", y1);
+    line.setAttribute("x2", x2);
+    line.setAttribute("y2", y2);
+    line.setAttribute("class", "tick " + (i<=done ? "done " : "") + (isMilestone ? "mile" : ""));
+    g.appendChild(line);
+
+    if (isMilestone) {
+      const label = document.createElementNS("http://www.w3.org/2000/svg","text");
+      label.setAttribute("x", 345*Math.cos(angle));
+      label.setAttribute("y", 345*Math.sin(angle)+5);
+      label.setAttribute("class","label");
+      label.textContent = "W" + i;
+      g.appendChild(label);
+    }
+  }
+}
+
+function update() {
+  let week = Math.max(0, Math.min(52, Number(document.getElementById("week").value || 0)));
+  document.getElementById("week").value = week;
+  const actual = Number(document.getElementById("actual").value || 0);
+  const expected = week * WEEKLY;
+  const gap = actual - expected;
+  const pct = Math.min(100, (actual / TARGET) * 100);
+  const weekPct = Math.round((week / WEEKS) * 100);
+
+  drawTicks(week);
+  document.getElementById("fill").style.width = pct + "%";
+  document.getElementById("progressText").textContent = pct.toFixed(1) + "% revenue completed • " + weekPct + "% weeks completed";
+  document.getElementById("expected").textContent = rupee(expected);
+  document.getElementById("gap").textContent = (gap >= 0 ? "+" : "") + rupee(gap);
+
+  const caption = `52-Week Target Clock
+
+Annual Target: ₹5 Crore
+Weekly Step: ₹9.62 Lakh
+Average Order Value: ₹50,000
+Required Orders: 1,000 total
+Weekly Action Number: 20 orders/week
+
+Completed Week: ${week} / 52
+Expected Sales by Now: ${rupee(expected)}
+Actual Sales: ${rupee(actual)}
+Gap / Ahead: ${gap >= 0 ? "+" : ""}${rupee(gap)}
+
+Slowly is the fastest way to be where you want to be.
+
+52 weeks. 52 steps. One mission.`;
+  document.getElementById("caption").textContent = caption;
+}
+
+function copyCaption() {
+  navigator.clipboard.writeText(document.getElementById("caption").textContent);
+}
+
+document.getElementById("week").addEventListener("input", update);
+document.getElementById("actual").addEventListener("input", update);
+update();
+</script>
+</body>
+</html>
